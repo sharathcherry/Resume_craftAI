@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "Resume": {
+      "title": "Resume",
+      "description": "A tailored resume document",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who owns this resume" },
+        "personalInfo": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "email": { "type": "string" },
+            "phone": { "type": "string" },
+            "location": { "type": "string" },
+            "links": { "type": "array", "items": { "type": "string" } }
+          },
+          "required": ["name", "email"]
+        },
+        "summary": { "type": "string" },
+        "experience": { "type": "array", "items": { "$ref": "#/entities/Experience" } },
+        "education": { "type": "array", "items": { "$ref": "#/entities/Education" } },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "projects": { "type": "array", "items": { "$ref": "#/entities/Project" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "personalInfo", "summary", "createdAt"]
+    },
+    "Experience": {
+      "title": "Experience",
+      "type": "object",
+      "properties": {
+        "company": { "type": "string" },
+        "role": { "type": "string" },
+        "period": { "type": "string" },
+        "bullets": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "Education": {
+      "title": "Education",
+      "type": "object",
+      "properties": {
+        "school": { "type": "string" },
+        "degree": { "type": "string" },
+        "year": { "type": "string" }
+      }
+    },
+    "Project": {
+      "title": "Project",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "bullets": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "firestore": {
+    "/resumes/{resumeId}": {
+      "schema": "Resume",
+      "description": "Collection of tailored resumes"
+    }
+  }
+}

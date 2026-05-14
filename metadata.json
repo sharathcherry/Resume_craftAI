@@ -1,0 +1,6 @@
+{
+  "name": "ResumeCraft AI",
+  "description": "An AI-powered resume builder that tailors your resume to job descriptions using Groq AI, with professional PDF export and persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
