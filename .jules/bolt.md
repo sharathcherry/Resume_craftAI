@@ -1,0 +1,3 @@
+## 2024-05-15 - Redundant Client Allocations in Express API Routes
+**Learning:** Instantiating external SDK clients (like the Groq SDK client) inside route handler functions (`app.post(...)`) creates unnecessary allocations per-request, slightly increasing garbage collection pressure and latency, especially for frequently accessed routes. This pattern occurs in single-file monoliths (`server.ts`).
+**Action:** Always check API route handlers for internal SDK initializations. Pull client instantiations out of the request lifecycle and lazily load/cache them at the module scope so they are initialized once per runtime.
