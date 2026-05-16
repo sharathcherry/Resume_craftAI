@@ -24,7 +24,7 @@ export default function FileUpload({ onUpload }: FileUploadProps) {
     <Card
       {...getRootProps()}
       className={cn(
-        "cursor-pointer border-2 border-dashed transition-all duration-200 hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/20 bg-card",
+        "cursor-pointer border-2 border-dashed transition-all duration-200 hover:border-indigo-400 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/20 bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
         isDragActive ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20" : "border-border"
       )}
     >
