@@ -454,6 +454,8 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                      <button
                                        key={`missing-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
+                                       aria-pressed={isSelected}
+                                       aria-label={`${isSelected ? 'Remove' : 'Add'} skill: ${kw}`}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
                                            ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50' 
@@ -478,6 +480,8 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                      <button
                                        key={`found-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
+                                       aria-pressed={isSelected}
+                                       aria-label={`${isSelected ? 'Remove' : 'Add'} skill: ${kw}`}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
                                            ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50' 
@@ -501,6 +505,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                              <button
                                key={`current-${i}`}
                                onClick={() => handleSkillToggle(skill)}
+                               aria-label={`Remove skill: ${skill}`}
                                className="text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
                              >
                                 <span className="group-hover:hidden">✓ {skill}</span>
