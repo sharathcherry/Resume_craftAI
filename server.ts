@@ -6,6 +6,9 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+// Lazily cached Groq client to avoid redundant allocations on every request
+let cachedGroqClient: Groq | null = null;
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -22,7 +25,11 @@ async function startServer() {
         return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
       }
 
-      const groq = new Groq({ apiKey });
+      // Initialize Groq client only once to improve performance
+      if (!cachedGroqClient) {
+        cachedGroqClient = new Groq({ apiKey });
+      }
+      const groq = cachedGroqClient;
 
       const prompt = `
         You are an expert resume writer and career coach.
