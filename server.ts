@@ -6,6 +6,20 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const record = rateLimitMap.get(ip);
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(ip, { count: 1, resetTime: now + 60000 });
+    return false;
+  }
+  if (record.count >= 5) return true;
+  record.count += 1;
+  return false;
+}
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -15,7 +29,21 @@ async function startServer() {
   // Groq API endpoint
   app.post("/api/tailor-resume", async (req, res) => {
     try {
+      // Security: Rate limit to prevent API abuse
+      const ip = req.ip || req.socket.remoteAddress || "unknown";
+      if (isRateLimited(ip)) {
+        return res.status(429).json({ error: "Too many requests" });
+      }
+
       const { resumeText, jobDescription } = req.body;
+
+      // Security: Input validation to prevent excessively large payloads
+      if (typeof resumeText !== "string" || typeof jobDescription !== "string") {
+        return res.status(400).json({ error: "Invalid input types" });
+      }
+      if (resumeText.length > 15000 || jobDescription.length > 15000) {
+        return res.status(400).json({ error: "Input exceeds length limit" });
+      }
       const apiKey = process.env.GROQ_API_KEY;
 
       if (!apiKey) {
