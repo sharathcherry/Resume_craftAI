@@ -317,6 +317,8 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                   variant="ghost" 
                   size="sm"
                   onClick={() => setIsEditing(!isEditing)}
+                  aria-label="Toggle editor"
+                  aria-pressed={isEditing}
                   className={isEditing ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"}
                 >
                    {isEditing ? <Check size={18} /> : <Edit2 size={18} />}
@@ -454,13 +456,15 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                      <button
                                        key={`missing-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
+                                       aria-label={`${isSelected ? 'Remove' : 'Add'} ${kw} skill`}
+                                       aria-pressed={isSelected}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
                                            ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50' 
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       <span aria-hidden="true">{isSelected ? '✓ ' : '+ '}</span>{kw}
                                      </button>
                                    );
                                  })}
@@ -478,13 +482,15 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                      <button
                                        key={`found-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
+                                       aria-label={`${isSelected ? 'Remove' : 'Add'} ${kw} skill`}
+                                       aria-pressed={isSelected}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
                                            ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50' 
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       <span aria-hidden="true">{isSelected ? '✓ ' : '+ '}</span>{kw}
                                      </button>
                                    );
                                  })}
@@ -501,10 +507,12 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                              <button
                                key={`current-${i}`}
                                onClick={() => handleSkillToggle(skill)}
+                               aria-label={`Remove ${skill} skill`}
+                               aria-pressed={true}
                                className="text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
                              >
-                                <span className="group-hover:hidden">✓ {skill}</span>
-                                <span className="hidden group-hover:inline">× Remove</span>
+                                <span className="group-hover:hidden"><span aria-hidden="true">✓ </span>{skill}</span>
+                                <span className="hidden group-hover:inline"><span aria-hidden="true">× </span>Remove</span>
                              </button>
                            ))}
                         </div>
