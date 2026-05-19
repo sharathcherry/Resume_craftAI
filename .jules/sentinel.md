@@ -1,0 +1,4 @@
+## 2025-03-01 - Exposing paid APIs without protections
+**Vulnerability:** The unauthenticated `/api/tailor-resume` endpoint was calling the paid Groq API without rate limiting or payload size restrictions, leaving it vulnerable to abuse and potential cost exhaustion.
+**Learning:** Exposing third-party paid APIs via custom backend endpoints requires immediate implementation of basic safeguards like IP-based rate limiting and input size constraints to prevent malicious or accidental spamming.
+**Prevention:** Always implement rate limiting and strict payload validation when creating proxy or wrapper endpoints for external paid services, especially when the endpoint does not require user authentication.
