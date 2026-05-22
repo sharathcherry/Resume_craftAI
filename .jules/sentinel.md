@@ -1,0 +1,4 @@
+## 2024-05-18 - Enforcing Field Immutability in Firestore Rules
+**Vulnerability:** A missing check in the update rule of `firestore.rules` permitted the modification of critical, invariant fields (`createdAt` and `userId`) during an update operation.
+**Learning:** Checking for authorization and schema validity in `update` rules is not enough. You must explicitly prevent the mutation of fields that are considered immutable by checking that the old value matches the new value (`request.resource.data.field == resource.data.field`). This is a common gap when relying on simple ownership checks.
+**Prevention:** Always verify field-level immutability for timestamps (like `createdAt`) and ownership identifiers (like `userId`) in Firestore `allow update` rules using explicitly equality checks between `request.resource.data` and `resource.data`.
