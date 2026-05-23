@@ -12,15 +12,30 @@ async function startServer() {
 
   app.use(express.json({ limit: '10mb' }));
 
+  const rateLimit = new Map<string, { count: number; time: number }>();
+
   // Groq API endpoint
   app.post("/api/tailor-resume", async (req, res) => {
     try {
-      const { resumeText, jobDescription } = req.body;
-      const apiKey = process.env.GROQ_API_KEY;
+      // Basic rate limiting
+      const ip = req.ip || 'unknown';
+      const now = Date.now();
+      const limit = rateLimit.get(ip) || { count: 0, time: now };
+      if (now - limit.time > 60000) { limit.count = 0; limit.time = now; }
+      if (++limit.count > 10) return res.status(429).json({ error: "Too many requests" });
+      rateLimit.set(ip, limit);
 
-      if (!apiKey) {
-        return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
+      // Input validation
+      const { resumeText, jobDescription } = req.body;
+      if (typeof resumeText !== 'string' || typeof jobDescription !== 'string') {
+        return res.status(400).json({ error: "Invalid input types" });
       }
+      if (resumeText.length > 25000 || jobDescription.length > 25000) {
+        return res.status(400).json({ error: "Input exceeds length limit" });
+      }
+
+      const apiKey = process.env.GROQ_API_KEY;
+      if (!apiKey) return res.status(500).json({ error: "Internal server error" });
 
       const groq = new Groq({ apiKey });
 
@@ -77,9 +92,9 @@ async function startServer() {
 
       const tailoredContent = JSON.parse(chatCompletion.choices[0]?.message?.content || "{}");
       res.json(tailoredContent);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      res.status(500).json({ error: "An unexpected error occurred while processing your request." });
     }
   });
 

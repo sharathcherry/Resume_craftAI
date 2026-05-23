@@ -1,0 +1,4 @@
+## 2024-05-23 - Unauthenticated Groq Endpoint & Unbounded Requests
+**Vulnerability:** The `/api/tailor-resume` endpoint was completely public, allowed unbounded string lengths in the request body, and lacked any form of rate limiting. This allowed easy Denial of Service and API cost exhaustion vectors against the Groq API.
+**Learning:** The frontend uses Firebase Auth, but the backend is a simple Express proxy for the Groq SDK that lacks the `firebase-admin` package, making token verification hard without asking for architectural changes or new dependencies.
+**Prevention:** Always ensure public-facing proxied AI endpoints have rudimentary rate limiting (even in-memory) and strict input length checks to prevent token exhaustion or server crashes if real auth cannot be immediately added due to dependency constraints.
