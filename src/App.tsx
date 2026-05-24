@@ -435,8 +435,8 @@ export default function App() {
                              <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                                 <FileText size={20} />
                              </div>
-                             <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950" onClick={() => resume.id && handleDelete(resume.id)}>
-                                <Trash2 size={16} />
+                             <Button variant="ghost" size="icon" aria-label="Delete resume" className="text-muted-foreground hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950" onClick={() => resume.id && handleDelete(resume.id)}>
+                                <Trash2 size={16} aria-hidden="true" />
                              </Button>
                           </div>
                           <h3 className="font-bold text-lg text-foreground mb-1">{resume.personalInfo?.name || "Untitled Resume"}</h3>
