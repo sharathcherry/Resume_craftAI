@@ -6,6 +6,10 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+// ⚡ Bolt: Cache Groq client globally to prevent redundant object allocation on every request.
+// This reduces memory pressure and initialization overhead.
+let groqClient: Groq | null = null;
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -22,7 +26,10 @@ async function startServer() {
         return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
       }
 
-      const groq = new Groq({ apiKey });
+      // ⚡ Bolt: Lazy instantiation of the client
+      if (!groqClient) {
+        groqClient = new Groq({ apiKey });
+      }
 
       const prompt = `
         You are an expert resume writer and career coach.
@@ -60,7 +67,7 @@ async function startServer() {
         CRITICAL: YOU MUST RETURN ONLY VALID JSON. Do not include any conversational text, pleasantries, or preamble. If the candidate data is missing, make up a placeholder John Doe resume. DO NOT explain yourself.
       `;
 
-      const chatCompletion = await groq.chat.completions.create({
+      const chatCompletion = await groqClient.chat.completions.create({
         messages: [
           {
             role: "system",
