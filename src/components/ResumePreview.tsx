@@ -454,13 +454,14 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                      <button
                                        key={`missing-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
-                                       className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
+                                       aria-label={isSelected ? `Remove ${kw} skill` : `Add ${kw} skill`}
+                                       className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
                                            ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50' 
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       <span aria-hidden="true">{isSelected ? '✓ ' : '+ '}{kw}</span>
                                      </button>
                                    );
                                  })}
@@ -478,13 +479,14 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                      <button
                                        key={`found-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
-                                       className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
+                                       aria-label={isSelected ? `Remove ${kw} skill` : `Add ${kw} skill`}
+                                       className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
                                            ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/50' 
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       <span aria-hidden="true">{isSelected ? '✓ ' : '+ '}{kw}</span>
                                      </button>
                                    );
                                  })}
@@ -501,10 +503,11 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                              <button
                                key={`current-${i}`}
                                onClick={() => handleSkillToggle(skill)}
-                               className="text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
+                               aria-label={`Remove ${skill} skill`}
+                               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
                              >
-                                <span className="group-hover:hidden">✓ {skill}</span>
-                                <span className="hidden group-hover:inline">× Remove</span>
+                                <span className="group-hover:hidden" aria-hidden="true">✓ {skill}</span>
+                                <span className="hidden group-hover:inline" aria-hidden="true">× Remove</span>
                              </button>
                            ))}
                         </div>

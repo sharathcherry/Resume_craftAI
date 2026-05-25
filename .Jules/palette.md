@@ -1,0 +1,3 @@
+## 2024-05-25 - Dynamic Aria-labels for Custom Toggles
+**Learning:** For custom toggle elements with dynamic visual content indicating state (like a "+ Skill" changing to "✓ Skill"), using a generic label with `aria-pressed` can be ambiguous or redundant. Adding `aria-hidden="true"` to the dynamic visual text and using a fully descriptive dynamic `aria-label` (e.g., "Add [Skill] skill" vs "Remove [Skill] skill") provides a much clearer experience for screen reader users.
+**Action:** When implementing custom visual toggles, prefer fully descriptive dynamic `aria-label`s over `aria-pressed`, and always wrap visual indicators that change state in `aria-hidden="true"` to prevent redundant/clunky readouts.
