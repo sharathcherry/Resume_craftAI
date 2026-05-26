@@ -27,7 +27,8 @@ function handleFirestoreError(error: unknown, operationType: OperationType, path
     path
   };
   console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+  // Sentinel: Prevent sensitive information leakage to the client
+  throw new Error("A database error occurred during the operation.");
 }
 
 export const saveResume = async (userId: string, data: ResumeData) => {
