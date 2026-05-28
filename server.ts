@@ -12,6 +12,9 @@ async function startServer() {
 
   app.use(express.json({ limit: '10mb' }));
 
+  // Cache the Groq client to avoid redundant allocations on every request
+  let cachedGroq: Groq | null = null;
+
   // Groq API endpoint
   app.post("/api/tailor-resume", async (req, res) => {
     try {
@@ -22,7 +25,10 @@ async function startServer() {
         return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
       }
 
-      const groq = new Groq({ apiKey });
+      if (!cachedGroq) {
+        cachedGroq = new Groq({ apiKey });
+      }
+      const groq = cachedGroq;
 
       const prompt = `
         You are an expert resume writer and career coach.
