@@ -1,0 +1,3 @@
+## 2024-05-29 - Dynamic Toggle Buttons ARIA Pattern
+**Learning:** When using custom skill toggle buttons that have visually distinct states (e.g., showing a checkmark when selected, plus when unselected) and text that is conditionally displayed, setting a static `aria-label` like "Add skill" becomes misleading when the skill is already selected.
+**Action:** Always make `aria-label` dynamic for toggleable buttons to accurately reflect the action that will occur upon clicking in the current state (`isSelected ? 'Remove...' : 'Add...'`), and use `aria-hidden="true"` on the visually toggled symbols to ensure screen readers read the clean, dynamic label rather than the visual indicators out of context.
