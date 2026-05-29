@@ -79,7 +79,9 @@ async function startServer() {
       res.json(tailoredContent);
     } catch (error: any) {
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      // Security enhancement: return a generic error message to the client
+      // instead of exposing raw error details which might leak sensitive info.
+      res.status(500).json({ error: "Failed to tailor resume" });
     }
   });
 
