@@ -1,0 +1,3 @@
+## 2024-03-20 - Custom Toggle ARIA Pattern
+**Learning:** When building custom toggle buttons that visually swap text completely based on their state (e.g. changing from "✓ Skill" to "× Remove" on hover/active), using `aria-pressed` can lead to confusing screen reader output because the element's name/text content completely changes.
+**Action:** Instead of `aria-pressed`, provide a fully descriptive, dynamic `aria-label` (e.g. `aria-label={isSelected ? 'Remove skill' : 'Add skill'}`) that explicitly states the *action* that will occur, and wrap the visual-only toggle text spans in `aria-hidden="true"` so screen readers only announce the clean, action-oriented label without redundantly reading the visual symbols/text.
