@@ -19,7 +19,9 @@ async function startServer() {
       const apiKey = process.env.GROQ_API_KEY;
 
       if (!apiKey) {
-        return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
+        // SECURITY: Don't leak internal environment variable names
+        console.error("Server misconfiguration: Missing API key");
+        return res.status(500).json({ error: "Internal server configuration error." });
       }
 
       const groq = new Groq({ apiKey });
@@ -78,8 +80,9 @@ async function startServer() {
       const tailoredContent = JSON.parse(chatCompletion.choices[0]?.message?.content || "{}");
       res.json(tailoredContent);
     } catch (error: any) {
+      // SECURITY: Log the error internally but don't leak details to the client
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      res.status(500).json({ error: "An internal server error occurred while processing the request." });
     }
   });
 
