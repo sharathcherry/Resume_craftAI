@@ -19,7 +19,8 @@ async function startServer() {
       const apiKey = process.env.GROQ_API_KEY;
 
       if (!apiKey) {
-        return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
+        console.error("Server configuration error: missing API key.");
+        return res.status(500).json({ error: "An unexpected error occurred while processing your request." });
       }
 
       const groq = new Groq({ apiKey });
@@ -79,7 +80,7 @@ async function startServer() {
       res.json(tailoredContent);
     } catch (error: any) {
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      res.status(500).json({ error: "An unexpected error occurred while processing your request." });
     }
   });
 
