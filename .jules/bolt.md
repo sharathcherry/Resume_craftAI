@@ -1,0 +1,3 @@
+## 2024-06-04 - Groq SDK Redundant Allocations
+**Learning:** Instantiating the Groq SDK client inside the `/api/tailor-resume` request handler in `server.ts` causes redundant memory allocations and object creation overhead on every request. This is particularly problematic for high-traffic endpoints.
+**Action:** Always instantiate external API SDK clients (like Groq, OpenAI, etc.) globally at the module level or use lazy caching outside of request handlers, unless dynamic credential injection per-request is strictly required. Ensure `pnpm-lock.yaml` is not unintentionally modified or staged when running `pnpm install` during testing.
