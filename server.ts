@@ -19,7 +19,16 @@ async function startServer() {
       const apiKey = process.env.GROQ_API_KEY;
 
       if (!apiKey) {
-        return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
+        console.error("GROQ_API_KEY is not configured in environment variables.");
+        return res.status(500).json({ error: "An internal server error occurred." });
+      }
+
+      if (typeof resumeText !== "string" || typeof jobDescription !== "string") {
+        return res.status(400).json({ error: "Invalid input types." });
+      }
+
+      if (resumeText.length > 50000 || jobDescription.length > 50000) {
+        return res.status(400).json({ error: "Input exceeds maximum allowed length." });
       }
 
       const groq = new Groq({ apiKey });
@@ -79,7 +88,7 @@ async function startServer() {
       res.json(tailoredContent);
     } catch (error: any) {
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      res.status(500).json({ error: "An internal error occurred while processing your request." });
     }
   });
 
