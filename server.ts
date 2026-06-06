@@ -6,6 +6,9 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+// ⚡ Bolt: Cache Groq client globally to avoid redundant instantiations per request
+let groqClient: Groq | null = null;
+
 async function startServer() {
   const app = express();
   const PORT = 3000;
@@ -22,7 +25,11 @@ async function startServer() {
         return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
       }
 
-      const groq = new Groq({ apiKey });
+      // ⚡ Bolt: Lazily initialize the Groq client if it doesn't exist
+      if (!groqClient) {
+        groqClient = new Groq({ apiKey });
+      }
+      const groq = groqClient;
 
       const prompt = `
         You are an expert resume writer and career coach.
