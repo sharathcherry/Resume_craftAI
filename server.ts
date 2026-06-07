@@ -12,9 +12,27 @@ async function startServer() {
 
   app.use(express.json({ limit: '10mb' }));
 
+  // Simple in-memory rate limiter (10 requests per 15 minutes per IP)
+  const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+  const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+  const MAX_REQUESTS = 10;
+
   // Groq API endpoint
-  app.post("/api/tailor-resume", async (req, res) => {
+  app.post("/api/tailor-resume", async (req: express.Request, res: express.Response): Promise<any> => {
     try {
+      const ip = req.ip || req.socket.remoteAddress || 'unknown';
+      const now = Date.now();
+      const userRateLimit = rateLimitMap.get(ip);
+
+      if (userRateLimit && userRateLimit.resetTime > now) {
+        if (userRateLimit.count >= MAX_REQUESTS) {
+          return res.status(429).json({ error: "Too many requests. Please try again later." });
+        }
+        userRateLimit.count += 1;
+      } else {
+        rateLimitMap.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
+      }
+
       const { resumeText, jobDescription } = req.body;
       const apiKey = process.env.GROQ_API_KEY;
 
@@ -79,7 +97,8 @@ async function startServer() {
       res.json(tailoredContent);
     } catch (error: any) {
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      // Generic error message to prevent info leakage
+      res.status(500).json({ error: "An error occurred while tailoring the resume. Please try again." });
     }
   });
 
