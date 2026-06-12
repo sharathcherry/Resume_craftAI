@@ -178,8 +178,8 @@ export default function App() {
                   <img src={user.photoURL || ""} alt={user.displayName || ""} className="w-8 h-8 rounded-full border border-border" />
                   <span className="text-sm font-medium hidden sm:inline-block max-w-[100px] truncate">{user.displayName}</span>
                 </div>
-                <Button variant="outline" size="icon" onClick={logout} className="rounded-full h-8 w-8">
-                  <LogOut size={14} />
+                <Button variant="outline" size="icon" onClick={logout} className="rounded-full h-8 w-8" aria-label="Log out">
+                  <LogOut size={14} aria-hidden="true" />
                 </Button>
               </>
             ) : (
@@ -435,8 +435,8 @@ export default function App() {
                              <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                                 <FileText size={20} />
                              </div>
-                             <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950" onClick={() => resume.id && handleDelete(resume.id)}>
-                                <Trash2 size={16} />
+                             <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950" onClick={() => resume.id && handleDelete(resume.id)} aria-label="Delete resume">
+                                <Trash2 size={16} aria-hidden="true" />
                              </Button>
                           </div>
                           <h3 className="font-bold text-lg text-foreground mb-1">{resume.personalInfo?.name || "Untitled Resume"}</h3>
