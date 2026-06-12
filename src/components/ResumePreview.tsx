@@ -318,8 +318,9 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                   size="sm"
                   onClick={() => setIsEditing(!isEditing)}
                   className={isEditing ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"}
+                  aria-label={isEditing ? "Finish editing" : "Edit editor"}
                 >
-                   {isEditing ? <Check size={18} /> : <Edit2 size={18} />}
+                   {isEditing ? <Check size={18} aria-hidden="true" /> : <Edit2 size={18} aria-hidden="true" />}
                 </Button>
               </div>
               
