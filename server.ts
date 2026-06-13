@@ -16,10 +16,20 @@ async function startServer() {
   app.post("/api/tailor-resume", async (req, res) => {
     try {
       const { resumeText, jobDescription } = req.body;
+
+      if (typeof resumeText !== 'string' || typeof jobDescription !== 'string') {
+        return res.status(400).json({ error: "resumeText and jobDescription must be strings" });
+      }
+
+      if (resumeText.length > 100000 || jobDescription.length > 100000) {
+        return res.status(400).json({ error: "Payload exceeds maximum length" });
+      }
+
       const apiKey = process.env.GROQ_API_KEY;
 
       if (!apiKey) {
-        return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
+        console.error("GROQ_API_KEY is not configured");
+        return res.status(500).json({ error: "Internal server error" });
       }
 
       const groq = new Groq({ apiKey });
@@ -79,7 +89,7 @@ async function startServer() {
       res.json(tailoredContent);
     } catch (error: any) {
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      res.status(500).json({ error: "Failed to tailor resume due to an internal error" });
     }
   });
 
