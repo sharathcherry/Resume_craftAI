@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { Download, Save, Send, Plus, Trash2, Edit2, Check, Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -280,6 +280,13 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
       personalInfo: { ...data.personalInfo, [field]: value }
     });
   };
+
+  // Optimization: Memoize the lowercased target keywords into a Set to reduce
+  // the O(N * M) lookup inside the skills mapping to O(N + M).
+  // N = number of skills, M = number of found keywords.
+  const foundKeywordsLower = useMemo(() => {
+    return new Set(data.analysis?.keywords?.found?.map((kw: string) => kw.toLowerCase()) || []);
+  }, [data.analysis?.keywords?.found]);
 
   const handleSkillToggle = (skill: string) => {
     const currentSkills = data.skills || [];
@@ -599,7 +606,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
              </div>
             <div className="flex flex-wrap gap-2.5">
               {data.skills?.map((skill, i) => {
-                const isTargetFound = data.analysis?.keywords?.found?.some((kw: string) => kw.toLowerCase() === skill.toLowerCase());
+                const isTargetFound = foundKeywordsLower.has(skill.toLowerCase());
                 
                 return (
                   <div key={i} className={`flex items-center gap-3 text-[11px] font-black uppercase tracking-wider pl-3 pr-2 py-1.5 rounded shadow-sm border ${
