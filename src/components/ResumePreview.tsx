@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { Download, Save, Send, Plus, Trash2, Edit2, Check, Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ResumeData, Analysis } from "@/types";
 import { jsPDF } from "jspdf";
-import html2canvas from "html2canvas";
 import { toast } from "sonner";
 import { motion } from "motion/react";
 
@@ -16,7 +15,11 @@ interface ResumePreviewProps {
   onSave: () => void;
 }
 
-function MatchScore({ analysis }: { analysis: Analysis }) {
+// ⚡ Bolt Performance Optimization:
+// Added React.memo to prevent unnecessary re-renders of the MatchScore component.
+// Since this component only depends on `analysis` data, it shouldn't re-render
+// when other resume fields (like skills or personal info) are updated.
+const MatchScore = React.memo(function MatchScore({ analysis }: { analysis: Analysis }) {
   const scorePercentage = analysis.score * 10;
   
   return (
@@ -98,7 +101,7 @@ function MatchScore({ analysis }: { analysis: Analysis }) {
       </CardContent>
     </Card>
   );
-}
+});
 
 export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewProps) {
   const resumeRef = useRef<HTMLDivElement>(null);
