@@ -1,0 +1,4 @@
+## 2025-02-23 - Immutability Enforcement in Firestore Rules
+**Vulnerability:** Fields like `userId` and `createdAt` that should be immutable after document creation could be modified during an `update` operation if the rules only verify document ownership and basic structure. This could lead to a user transferring ownership of a document to another user, or tampering with timestamps, violating data invariants.
+**Learning:** Structural validation (`isValidResume`) and ownership checks (`isOwner`) are insufficient to guarantee field immutability across document updates in Firestore rules.
+**Prevention:** To enforce field immutability during an update operation in Firestore, explicitly compare the incoming data (`request.resource.data`) against the existing data (`resource.data`). For example: `request.resource.data.userId == resource.data.userId && request.resource.data.createdAt == resource.data.createdAt` in the `allow update` block.
