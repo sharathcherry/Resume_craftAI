@@ -16,6 +16,12 @@ async function startServer() {
   app.post("/api/tailor-resume", async (req, res) => {
     try {
       const { resumeText, jobDescription } = req.body;
+
+      // Security: Validate inputs to prevent type-confusion and NoSQL/injection risks
+      if (typeof resumeText !== "string" || typeof jobDescription !== "string") {
+        return res.status(400).json({ error: "Invalid input. resumeText and jobDescription must be strings." });
+      }
+
       const apiKey = process.env.GROQ_API_KEY;
 
       if (!apiKey) {
@@ -78,8 +84,9 @@ async function startServer() {
       const tailoredContent = JSON.parse(chatCompletion.choices[0]?.message?.content || "{}");
       res.json(tailoredContent);
     } catch (error: any) {
+      // Security: Log internally but do not leak error details (stack trace/message) to the client
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      res.status(500).json({ error: "An internal server error occurred while tailoring the resume." });
     }
   });
 
