@@ -453,6 +453,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                    return (
                                      <button
                                        key={`missing-${i}`}
+                                       aria-label={isSelected ? `Remove ${kw} skill` : `Add ${kw} skill`}
                                        onClick={() => handleSkillToggle(kw)}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
@@ -460,7 +461,8 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       <span aria-hidden="true">{isSelected ? '✓ ' : '+ '}</span>
+                                       <span aria-hidden="true">{kw}</span>
                                      </button>
                                    );
                                  })}
@@ -477,6 +479,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                    return (
                                      <button
                                        key={`found-${i}`}
+                                       aria-label={isSelected ? `Remove ${kw} skill` : `Add ${kw} skill`}
                                        onClick={() => handleSkillToggle(kw)}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
@@ -484,7 +487,8 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       <span aria-hidden="true">{isSelected ? '✓ ' : '+ '}</span>
+                                       <span aria-hidden="true">{kw}</span>
                                      </button>
                                    );
                                  })}
@@ -500,11 +504,12 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                            {data.skills?.map((skill: string, i: number) => (
                              <button
                                key={`current-${i}`}
+                               aria-label={`Remove ${skill} skill`}
                                onClick={() => handleSkillToggle(skill)}
                                className="text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
                              >
-                                <span className="group-hover:hidden">✓ {skill}</span>
-                                <span className="hidden group-hover:inline">× Remove</span>
+                                <span aria-hidden="true" className="group-hover:hidden">✓ {skill}</span>
+                                <span aria-hidden="true" className="hidden group-hover:inline">× Remove</span>
                              </button>
                            ))}
                         </div>
