@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { Download, Save, Send, Plus, Trash2, Edit2, Check, Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -281,6 +281,13 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
     });
   };
 
+  // ⚡ Bolt Optimization: Memoize lowercase skills to an O(1) lookup Set.
+  // This prevents O(N*M) lookups inside the missing/found keyword render loops,
+  // where N is number of keywords and M is number of skills.
+  const lowerCaseSkillsSet = useMemo(() => {
+    return new Set((data.skills || []).map(s => s.toLowerCase()));
+  }, [data.skills]);
+
   const handleSkillToggle = (skill: string) => {
     const currentSkills = data.skills || [];
     const lowerSkill = skill.toLowerCase();
@@ -449,7 +456,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                <p className="text-xs font-bold text-amber-500 uppercase mb-2">Target Keywords (Missing)</p>
                                <div className="flex flex-wrap gap-2">
                                  {data.analysis.keywords.missing.map((kw: string, i: number) => {
-                                   const isSelected = data.skills?.some(s => s.toLowerCase() === kw.toLowerCase());
+                                   const isSelected = lowerCaseSkillsSet.has(kw.toLowerCase());
                                    return (
                                      <button
                                        key={`missing-${i}`}
@@ -473,7 +480,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                <p className="text-xs font-bold text-emerald-500 uppercase mb-2">Matched Keywords</p>
                                <div className="flex flex-wrap gap-2">
                                  {data.analysis.keywords.found.map((kw: string, i: number) => {
-                                   const isSelected = data.skills?.some(s => s.toLowerCase() === kw.toLowerCase());
+                                   const isSelected = lowerCaseSkillsSet.has(kw.toLowerCase());
                                    return (
                                      <button
                                        key={`found-${i}`}
