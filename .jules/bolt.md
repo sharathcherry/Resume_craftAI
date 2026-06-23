@@ -1,0 +1,3 @@
+## 2024-05-24 - Unnecessary Re-renders causing Keystroke Lag
+**Learning:** In the React frontend, the `App` component updates the `tailoredResume` state on every keystroke in the `ResumePreview` form. This triggers full tree re-renders, causing input lag due to O(N*M) array `.some()` lookups inside `ResumePreview`.
+**Action:** Memoize expensive array lookups (e.g. converting arrays to lowercased Sets) using `useMemo` inside `ResumePreview` to reduce the lookup time to O(1) and eliminate the input lag.
