@@ -1,0 +1,4 @@
+## 2024-06-23 - Immutability Breach in Firestore Rules
+**Vulnerability:** The Firestore rules for the `resumes` collection failed to enforce immutability for the `userId` and `createdAt` fields during document updates. This allowed authenticated users to potentially modify the ownership or creation timestamp of their resumes.
+**Learning:** Ownership checks (`isOwner(resource.data.userId) && isOwner(request.resource.data.userId)`) and structural validation do not inherently prevent fields from being mutated during an update. Even if a user owns a document, they should not be able to arbitrarily change critical metadata fields.
+**Prevention:** Always explicitly compare `request.resource.data.<field> == resource.data.<field>` within update rules for any field that must remain immutable across document revisions.
