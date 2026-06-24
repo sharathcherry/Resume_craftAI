@@ -318,8 +318,9 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                   size="sm"
                   onClick={() => setIsEditing(!isEditing)}
                   className={isEditing ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"}
+                  aria-label={isEditing ? "Done editing" : "Edit resume"}
                 >
-                   {isEditing ? <Check size={18} /> : <Edit2 size={18} />}
+                   {isEditing ? <Check size={18} aria-hidden="true" /> : <Edit2 size={18} aria-hidden="true" />}
                 </Button>
               </div>
               
@@ -460,7 +461,11 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       {isSelected ? <span aria-hidden="true">✓ </span> : <span aria-hidden="true">+ </span>}
+                                       {kw}
+                                       <span className="sr-only">
+                                         {isSelected ? `Remove ${kw}` : `Add ${kw}`}
+                                       </span>
                                      </button>
                                    );
                                  })}
@@ -484,7 +489,11 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                            : 'bg-background hover:bg-muted text-muted-foreground border-border'
                                        }`}
                                      >
-                                       {isSelected ? '✓ ' : '+ '}{kw}
+                                       {isSelected ? <span aria-hidden="true">✓ </span> : <span aria-hidden="true">+ </span>}
+                                       {kw}
+                                       <span className="sr-only">
+                                         {isSelected ? `Remove ${kw}` : `Add ${kw}`}
+                                       </span>
                                      </button>
                                    );
                                  })}
@@ -503,8 +512,9 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                onClick={() => handleSkillToggle(skill)}
                                className="text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
                              >
-                                <span className="group-hover:hidden">✓ {skill}</span>
-                                <span className="hidden group-hover:inline">× Remove</span>
+                                <span className="group-hover:hidden" aria-hidden="true">✓ {skill}</span>
+                                <span className="hidden group-hover:inline" aria-hidden="true">× Remove</span>
+                                <span className="sr-only">Remove {skill}</span>
                              </button>
                            ))}
                         </div>
