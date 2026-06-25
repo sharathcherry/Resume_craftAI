@@ -26,7 +26,11 @@ service cloud.firestore {
     match /resumes/{resumeId} {
       allow read, delete: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId) && isValidResume(request.resource.data);
-      allow update: if isOwner(resource.data.userId) && isOwner(request.resource.data.userId) && isValidResume(request.resource.data);
+      allow update: if isOwner(resource.data.userId)
+                   && isOwner(request.resource.data.userId)
+                   && isValidResume(request.resource.data)
+                   && request.resource.data.userId == resource.data.userId
+                   && request.resource.data.createdAt == resource.data.createdAt;
     }
   }
 }
