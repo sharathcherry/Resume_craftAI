@@ -1,0 +1,3 @@
+## 2024-03-24 - React Component Rerender Optimization
+**Learning:** In the React frontend, the `App` component updates the `tailoredResume` state on every keystroke in the `ResumePreview` form, which triggers full tree re-renders. Expensive operations in `ResumePreview` (like updating `data` frequently through inputs) can cause significant input lag.
+**Action:** Use `React.memo` for the `ResumePreview` component or its expensive sub-components to prevent unnecessary re-renders when the parent `App` component state changes. Also, investigate memoizing callbacks like `handlePersonalInfoChange` using `useCallback`.
