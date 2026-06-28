@@ -314,12 +314,13 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                   Editor
                 </h2>
                 <Button 
+                  aria-label={isEditing ? "Save changes" : "Edit quick contact info"}
                   variant="ghost" 
                   size="sm"
                   onClick={() => setIsEditing(!isEditing)}
                   className={isEditing ? "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400" : "text-muted-foreground"}
                 >
-                   {isEditing ? <Check size={18} /> : <Edit2 size={18} />}
+                   {isEditing ? <Check size={18} aria-hidden="true" /> : <Edit2 size={18} aria-hidden="true" />}
                 </Button>
               </div>
               
@@ -452,6 +453,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                    const isSelected = data.skills?.some(s => s.toLowerCase() === kw.toLowerCase());
                                    return (
                                      <button
+                                       aria-label={isSelected ? `Remove skill ${kw}` : `Add skill ${kw}`}
                                        key={`missing-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
@@ -476,6 +478,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                    const isSelected = data.skills?.some(s => s.toLowerCase() === kw.toLowerCase());
                                    return (
                                      <button
+                                       aria-label={isSelected ? `Remove skill ${kw}` : `Add skill ${kw}`}
                                        key={`found-${i}`}
                                        onClick={() => handleSkillToggle(kw)}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
@@ -499,6 +502,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                         <div className="flex flex-wrap gap-2">
                            {data.skills?.map((skill: string, i: number) => (
                              <button
+                               aria-label={`Remove skill ${skill}`}
                                key={`current-${i}`}
                                onClick={() => handleSkillToggle(skill)}
                                className="text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
