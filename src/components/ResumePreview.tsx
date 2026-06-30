@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { Download, Save, Send, Plus, Trash2, Edit2, Check, Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +16,12 @@ interface ResumePreviewProps {
   onSave: () => void;
 }
 
-function MatchScore({ analysis }: { analysis: Analysis }) {
+// ⚡ Bolt Optimization:
+// Memoizing MatchScore is critical because it contains expensive SVG animations (via motion/react).
+// Since the parent component (App) updates state on every keystroke in the Quick Contact Info fields,
+// preventing this heavy component from re-rendering unnecessarily eliminates significant UI input lag.
+// Expected Impact: Reduces unnecessary re-renders of MatchScore to 0 during form input, drastically reducing main thread blocking time.
+const MatchScore = React.memo(function MatchScore({ analysis }: { analysis: Analysis }) {
   const scorePercentage = analysis.score * 10;
   
   return (
@@ -98,7 +103,7 @@ function MatchScore({ analysis }: { analysis: Analysis }) {
       </CardContent>
     </Card>
   );
-}
+});
 
 export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewProps) {
   const resumeRef = useRef<HTMLDivElement>(null);
