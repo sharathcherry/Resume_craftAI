@@ -16,10 +16,20 @@ async function startServer() {
   app.post("/api/tailor-resume", async (req, res) => {
     try {
       const { resumeText, jobDescription } = req.body;
+
+      // Security: Validate inputs to prevent injection and DoS
+      if (typeof resumeText !== 'string' || typeof jobDescription !== 'string') {
+        return res.status(400).json({ error: "Invalid input: resumeText and jobDescription must be strings." });
+      }
+      if (resumeText.length > 50000 || jobDescription.length > 50000) {
+        return res.status(400).json({ error: "Invalid input: payload exceeds maximum length." });
+      }
+
       const apiKey = process.env.GROQ_API_KEY;
 
       if (!apiKey) {
-        return res.status(400).json({ error: "GROQ_API_KEY is not configured in environment variables." });
+        // Security: Don't leak environment misconfigurations to the client
+        return res.status(500).json({ error: "Internal server error." });
       }
 
       const groq = new Groq({ apiKey });
@@ -79,7 +89,8 @@ async function startServer() {
       res.json(tailoredContent);
     } catch (error: any) {
       console.error("Groq API Error:", error);
-      res.status(500).json({ error: error.message || "Failed to tailor resume" });
+      // Security: Prevent leaking internal error details or stack traces
+      res.status(500).json({ error: "An unexpected error occurred while processing your request." });
     }
   });
 
