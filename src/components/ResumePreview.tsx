@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import { Download, Save, Send, Plus, Trash2, Edit2, Check, Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +16,11 @@ interface ResumePreviewProps {
   onSave: () => void;
 }
 
-function MatchScore({ analysis }: { analysis: Analysis }) {
+// ⚡ Bolt: Wrapped MatchScore with React.memo to prevent unnecessary re-renders of the
+// SVG and animation during keystrokes in the editor.
+// Expected impact: Eliminates layout thrashing and JS execution for the complex score circle
+// when personal info or skills are edited.
+const MatchScore = React.memo(function MatchScore({ analysis }: { analysis: Analysis }) {
   const scorePercentage = analysis.score * 10;
   
   return (
@@ -98,7 +102,7 @@ function MatchScore({ analysis }: { analysis: Analysis }) {
       </CardContent>
     </Card>
   );
-}
+});
 
 export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewProps) {
   const resumeRef = useRef<HTMLDivElement>(null);
@@ -300,6 +304,13 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
       skills: newSkills
     });
   };
+
+  // ⚡ Bolt: Memoized the creation of a Set for O(1) keyword lookups instead of O(N*M) nested array iterations.
+  // Expected impact: Dramatically speeds up the rendering of the Skills section, preventing lag during typing.
+  const targetSkillsSet = useMemo(() => {
+    const foundKeywords = data.analysis?.keywords?.found || [];
+    return new Set(foundKeywords.map(kw => kw.toLowerCase()));
+  }, [data.analysis?.keywords?.found]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start print:block print:w-full print:m-0 print:p-0 print:bg-white">
@@ -599,7 +610,8 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
              </div>
             <div className="flex flex-wrap gap-2.5">
               {data.skills?.map((skill, i) => {
-                const isTargetFound = data.analysis?.keywords?.found?.some((kw: string) => kw.toLowerCase() === skill.toLowerCase());
+                // ⚡ Bolt: Using O(1) Set lookup instead of O(M) Array.some()
+                const isTargetFound = targetSkillsSet.has(skill.toLowerCase());
                 
                 return (
                   <div key={i} className={`flex items-center gap-3 text-[11px] font-black uppercase tracking-wider pl-3 pr-2 py-1.5 rounded shadow-sm border ${
