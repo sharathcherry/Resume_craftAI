@@ -1,0 +1,3 @@
+## 2024-05-20 - Memoization in Frequent Re-renders
+**Learning:** In highly interactive forms, state updates on every keystroke can cause massive input lag if expensive child components (like SVG animations) and O(N*M) lookups are not memoized.
+**Action:** Always proactively use `React.memo` for expensive pure UI components and `useMemo` + `Set` for frequent array intersection checks when the parent component is prone to rapid re-renders.
