@@ -314,6 +314,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                   Editor
                 </h2>
                 <Button 
+                  aria-label={isEditing ? "Save changes" : "Edit resume"}
                   variant="ghost" 
                   size="sm"
                   onClick={() => setIsEditing(!isEditing)}
@@ -453,6 +454,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                    return (
                                      <button
                                        key={`missing-${i}`}
+                                       aria-label={`Add ${kw}`}
                                        onClick={() => handleSkillToggle(kw)}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
@@ -477,6 +479,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                    return (
                                      <button
                                        key={`found-${i}`}
+                                       aria-label={`Toggle ${kw}`}
                                        onClick={() => handleSkillToggle(kw)}
                                        className={`text-[11px] font-bold px-2.5 py-1 rounded-md border transition-colors ${
                                          isSelected 
@@ -500,6 +503,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                            {data.skills?.map((skill: string, i: number) => (
                              <button
                                key={`current-${i}`}
+                               aria-label={`Remove ${skill}`}
                                onClick={() => handleSkillToggle(skill)}
                                className="text-[11px] font-bold px-2.5 py-1 bg-indigo-500/20 text-indigo-400 border border-indigo-500/50 rounded-md transition-colors hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/50 group"
                              >
