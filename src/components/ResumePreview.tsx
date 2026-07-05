@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo, memo } from "react";
 import { Download, Save, Send, Plus, Trash2, Edit2, Check, Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +16,9 @@ interface ResumePreviewProps {
   onSave: () => void;
 }
 
-function MatchScore({ analysis }: { analysis: Analysis }) {
+// BOLT OPTIMIZATION: Wrap MatchScore with React.memo to prevent expensive re-renders
+// of the SVG circular progress animation on every keystroke in the form.
+const MatchScore = memo(function MatchScore({ analysis }: { analysis: Analysis }) {
   const scorePercentage = analysis.score * 10;
   
   return (
@@ -98,7 +100,7 @@ function MatchScore({ analysis }: { analysis: Analysis }) {
       </CardContent>
     </Card>
   );
-}
+});
 
 export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewProps) {
   const resumeRef = useRef<HTMLDivElement>(null);
@@ -281,12 +283,19 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
     });
   };
 
+  // BOLT OPTIMIZATION: Memoize the lowercased skills as a Set.
+  // This converts the O(N*M) lookup during keyword rendering into O(1) per keyword,
+  // preventing input lag when typing into other fields.
+  const lowercasedSkillsSet = useMemo(() => {
+    return new Set((data.skills || []).map(s => s.toLowerCase()));
+  }, [data.skills]);
+
   const handleSkillToggle = (skill: string) => {
     const currentSkills = data.skills || [];
     const lowerSkill = skill.toLowerCase();
     
     // Check if the skill already exists (case-insensitive)
-    const exists = currentSkills.some(s => s.toLowerCase() === lowerSkill);
+    const exists = lowercasedSkillsSet.has(lowerSkill);
     
     let newSkills;
     if (exists) {
@@ -449,7 +458,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                <p className="text-xs font-bold text-amber-500 uppercase mb-2">Target Keywords (Missing)</p>
                                <div className="flex flex-wrap gap-2">
                                  {data.analysis.keywords.missing.map((kw: string, i: number) => {
-                                   const isSelected = data.skills?.some(s => s.toLowerCase() === kw.toLowerCase());
+                                   const isSelected = lowercasedSkillsSet.has(kw.toLowerCase());
                                    return (
                                      <button
                                        key={`missing-${i}`}
@@ -473,7 +482,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
                                <p className="text-xs font-bold text-emerald-500 uppercase mb-2">Matched Keywords</p>
                                <div className="flex flex-wrap gap-2">
                                  {data.analysis.keywords.found.map((kw: string, i: number) => {
-                                   const isSelected = data.skills?.some(s => s.toLowerCase() === kw.toLowerCase());
+                                   const isSelected = lowercasedSkillsSet.has(kw.toLowerCase());
                                    return (
                                      <button
                                        key={`found-${i}`}
