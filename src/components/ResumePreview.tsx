@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, memo, useMemo } from "react";
 import { Download, Save, Send, Plus, Trash2, Edit2, Check, Printer, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,7 +16,9 @@ interface ResumePreviewProps {
   onSave: () => void;
 }
 
-function MatchScore({ analysis }: { analysis: Analysis }) {
+// ⚡ Bolt: Wrapped MatchScore in React.memo() to prevent expensive re-renders
+// Impact: Reduces re-renders of the MatchScore pie chart animation from every keystroke to only when analysis data changes
+const MatchScore = memo(function MatchScore({ analysis }: { analysis: Analysis }) {
   const scorePercentage = analysis.score * 10;
   
   return (
@@ -98,11 +100,17 @@ function MatchScore({ analysis }: { analysis: Analysis }) {
       </CardContent>
     </Card>
   );
-}
+});
 
 export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewProps) {
   const resumeRef = useRef<HTMLDivElement>(null);
   const [isEditing, setIsEditing] = useState(false);
+
+  // ⚡ Bolt: Replaced O(N*M) nested loop with O(1) Set lookup for skills mapping
+  // Impact: Prevents lag during keystrokes in the skills section by memoizing the target array into a Set.
+  const foundKeywordsSet = useMemo(() => {
+    return new Set(data.analysis?.keywords?.found?.map((kw: string) => kw.toLowerCase()) || []);
+  }, [data.analysis?.keywords?.found]);
 
   const downloadPDF = async () => {
     toast.info("Please select 'Save as PDF' as the destination in the print dialog. This ensures your resume has selectable text for ATS systems.");
@@ -599,7 +607,7 @@ export default function ResumePreview({ data, onUpdate, onSave }: ResumePreviewP
              </div>
             <div className="flex flex-wrap gap-2.5">
               {data.skills?.map((skill, i) => {
-                const isTargetFound = data.analysis?.keywords?.found?.some((kw: string) => kw.toLowerCase() === skill.toLowerCase());
+                const isTargetFound = foundKeywordsSet.has(skill.toLowerCase());
                 
                 return (
                   <div key={i} className={`flex items-center gap-3 text-[11px] font-black uppercase tracking-wider pl-3 pr-2 py-1.5 rounded shadow-sm border ${
