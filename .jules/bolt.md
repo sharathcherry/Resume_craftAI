@@ -1,0 +1,3 @@
+## 2024-05-24 - Keystroke Re-renders in Resume Editor
+**Learning:** The App component updates the tailoredResume state on every keystroke in the ResumePreview form, triggering full tree re-renders. This couples input latency to the render cost of expensive SVG components and skill array lookups.
+**Action:** Wrap read-only visualization components (like MatchScore) in React.memo and use useMemo with Sets for O(1) matching in ResumePreview to prevent input lag during edits.
